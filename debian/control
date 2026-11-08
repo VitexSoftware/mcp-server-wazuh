@@ -22,7 +22,7 @@ Description: stdio MCP server for Wazuh 5
 Package: mcprack-mcp-server-wazuh
 Architecture: all
 Depends: ${misc:Depends},
- mcprack (>= 1.5.4),
+ mcprack (>= 1.6.0),
  mcp-server-wazuh (= ${binary:Version}),
 Description: Registers Wazuh MCP server into mcprack catalog
  Companion package for mcp-server-wazuh. Installing it registers
