@@ -1,0 +1,457 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vitexsoftware/mcp-server-wazuh",
+  "title": "Wazuh MCP Server",
+  "description": "stdio MCP server for Wazuh 5 agents, findings and vulnerabilities",
+  "version": "1.0.0",
+  "websiteUrl": "https://github.com/VitexSoftware/mcp-server-wazuh",
+  "repository": {
+    "url": "https://github.com/VitexSoftware/mcp-server-wazuh",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-wazuh",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "WAZUH_API_URL",
+          "description": "Wazuh 5 manager API base URL.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://127.0.0.1:55000"
+        },
+        {
+          "name": "WAZUH_API_USER",
+          "description": "Manager API user. Exchanged for a short-lived JWT and never printed.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "WAZUH_API_PASSWORD",
+          "description": "Manager API password.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "WAZUH_INDEXER_URL",
+          "description": "Wazuh indexer URL used for events, findings and vulnerability state.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://127.0.0.1:9200"
+        },
+        {
+          "name": "WAZUH_INDEXER_USER",
+          "description": "Indexer user for search tools. Required only for search_events, search_findings and search_vulnerabilities.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WAZUH_INDEXER_PASSWORD",
+          "description": "Indexer password. Required only for the indexer search tools.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "WAZUH_READ_ONLY",
+          "description": "When true, restart_agents is not registered.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "true",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "WAZUH_VERIFY_TLS",
+          "description": "Verify TLS certificates for the manager API and the indexer.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "true",
+          "choices": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "name": "WAZUH_TIMEOUT",
+          "description": "Seconds to wait for one request.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "30"
+        },
+        {
+          "name": "WAZUH_MAX_CHARS",
+          "description": "Truncate tool output longer than this many characters.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "100000"
+        },
+        {
+          "name": "WAZUH_EVENTS_INDEX",
+          "description": "Indexer data stream for raw events.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "wazuh-events-v5*"
+        },
+        {
+          "name": "WAZUH_FINDINGS_INDEX",
+          "description": "Indexer data stream for rule-match findings.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "wazuh-findings-v5*"
+        },
+        {
+          "name": "WAZUH_VULN_INDEX",
+          "description": "Indexer index for vulnerability state.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "wazuh-states-vulnerabilities"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "cz.vitexsoftware.mcp": {
+        "author": {
+          "name": "Vítězslav Dvořák"
+        },
+        "category": "monitoring",
+        "tools": [
+          {
+            "name": "get_api_info",
+            "description": "Read the Wazuh manager API root. Confirms the host and the running build.",
+            "title": "API Info",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {},
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_agents",
+            "description": "List agents from the Wazuh 5 manager API.",
+            "title": "List Agents",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional agent status: active, disconnected, pending, or never_connected"
+                },
+                "search": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional manager search string, at most 200 characters"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_agent",
+            "description": "Read one agent from the manager API.",
+            "title": "Get Agent",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "agent_id": {
+                  "description": "Agent id, such as 001",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "agent_id"
+              ],
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_agents_summary",
+            "description": "Read agent counts grouped by status.",
+            "title": "Agents Summary",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {},
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_groups",
+            "description": "List agent groups.",
+            "title": "List Groups",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_cluster_status",
+            "description": "Read whether the manager cluster is enabled and healthy.",
+            "title": "Cluster Status",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {},
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_cluster_nodes",
+            "description": "List Wazuh cluster nodes.",
+            "title": "List Cluster Nodes",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {},
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_mitre",
+            "description": "List MITRE techniques known to the manager.",
+            "title": "Search MITRE",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_events",
+            "description": "Search the wazuh-events-v5 data stream on the indexer.",
+            "title": "Search Events",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "query": {
+                  "default": "",
+                  "description": "OpenSearch query_string. Empty matches all events.",
+                  "type": "string"
+                },
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                },
+                "agent_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional agent id filter"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_findings",
+            "description": "Search rule matches in the wazuh-findings-v5 data stream. Wazuh 5 calls these findings, not alerts.",
+            "title": "Search Findings",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "query": {
+                  "default": "",
+                  "description": "OpenSearch query_string. Empty matches all findings.",
+                  "type": "string"
+                },
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                },
+                "agent_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional agent id filter"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_vulnerabilities",
+            "description": "Search the wazuh-states-vulnerabilities index, newest detections first. Example query: vulnerability.severity:Critical",
+            "title": "Search Vulnerabilities",
+            "annotations": {
+              "destructiveHint": false,
+              "idempotentHint": true,
+              "openWorldHint": true,
+              "readOnlyHint": true
+            },
+            "inputSchema": {
+              "properties": {
+                "query": {
+                  "default": "",
+                  "description": "OpenSearch query_string. Empty matches the vulnerability state index.",
+                  "type": "string"
+                },
+                "limit": {
+                  "default": 25,
+                  "description": "Page size, from 1 to 100",
+                  "type": "integer"
+                },
+                "offset": {
+                  "default": 0,
+                  "description": "Result offset, from 0 to 10000",
+                  "type": "integer"
+                },
+                "agent_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "description": "Optional agent id filter"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            }
+          }
+        ],
+        "uuid": "46df0b0c-1c5a-44cd-b8c7-aa6e158678a3"
+      }
+    }
+  }
+}

@@ -17,6 +17,8 @@
     <binary>mcp-server-wazuh</binary>
   </provides>
   <url type="homepage">https://github.com/VitexSoftware/mcp-server-wazuh</url>
+  <url type="vcs-browser">https://github.com/VitexSoftware/mcp-server-wazuh</url>
+  <url type="bugtracker">https://github.com/VitexSoftware/mcp-server-wazuh/issues</url>
   <developer id="cz.vitexsoftware">
     <name>Vítězslav Dvořák</name>
   </developer>
