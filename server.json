@@ -123,6 +123,11 @@
           "name": "Vítězslav Dvořák"
         },
         "category": "monitoring",
+        "topics": [
+          "security-monitoring",
+          "intrusion-detection",
+          "vulnerability-management"
+        ],
         "tools": [
           {
             "name": "get_api_info",
